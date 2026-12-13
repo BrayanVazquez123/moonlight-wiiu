@@ -30,6 +30,7 @@ static short* pcmBuffer;
 static int samplesPerFrame;
 static SDL_AudioDeviceID dev;
 static int channelCount;
+
 // Audio gain in percent (100 = unchanged, 200 = twice as loud)
 int audio_volume_percent = 100;
 
@@ -81,15 +82,6 @@ static void sdl_renderer_cleanup() {
 static void sdl_renderer_decode_and_play_sample(char* data, int length) {
   int decodeLen = opus_multistream_decode(decoder, data, length, pcmBuffer, samplesPerFrame, 0);
   if (decodeLen > 0) {
-    SDL_QueueAudio(dev, pcmBuffer, decodeLen * channelCount * sizeof(short));
-  } else {
-    printf("Opus error from decode: %d\n", decodeLen);
-  }
-}
-
-static void sdl_renderer_decode_and_play_sample(char* data, int length) {
-  int decodeLen = opus_multistream_decode(decoder, data, length, pcmBuffer, samplesPerFrame, 0);
-  if (decodeLen > 0) {
     if (audio_volume_percent != 100) {
       int total = decodeLen * channelCount;
       for (int i = 0; i < total; i++) {
@@ -104,3 +96,10 @@ static void sdl_renderer_decode_and_play_sample(char* data, int length) {
     printf("Opus error from decode: %d\n", decodeLen);
   }
 }
+
+AUDIO_RENDERER_CALLBACKS audio_callbacks_wiiu = {
+  .init = sdl_renderer_init,
+  .cleanup = sdl_renderer_cleanup,
+  .decodeAndPlaySample = sdl_renderer_decode_and_play_sample,
+  .capabilities = CAPABILITY_SUPPORTS_ARBITRARY_AUDIO_DURATION,
+};
