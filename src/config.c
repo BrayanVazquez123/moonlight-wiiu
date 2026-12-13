@@ -19,6 +19,10 @@
 
 #include "config.h"
 
+#ifdef __WIIU__
+extern int audio_volume_percent;
+#endif
+
 #include <stdio.h>
 #include <stdlib.h>
 #include <unistd.h>
@@ -84,6 +88,7 @@ static struct option long_options[] = {
   {"swap_buttons", no_argument, NULL, 'B'},
   {"autostream", no_argument, NULL, 'C'},
   {"mouse_mode", required_argument, NULL, 'D'},
+{"volume", required_argument, NULL, 'E'},
 #endif
   {"nomouseemulation", no_argument, NULL, '4'},
   {"pin", required_argument, NULL, '5'},
@@ -273,6 +278,13 @@ static void parse_argument(int c, char* value, PCONFIGURATION config) {
     break;
   case 'C':
     autostream = true;
+    break;
+    case 'E':
+    audio_volume_percent = atoi(value);
+    if (audio_volume_percent < 0)
+      audio_volume_percent = 0;
+    if (audio_volume_percent > 1000)
+      audio_volume_percent = 1000;
     break;
   case 'D':
     if (strcasecmp(value, "relative") == 0)
