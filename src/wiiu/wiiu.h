@@ -49,6 +49,7 @@ void add_frame(yuv_texture_t* msg);
 extern uint32_t nextFrame;
 
 extern AUDIO_RENDERER_CALLBACKS audio_callbacks_wiiu;
+extern int audio_volume_percent;
 extern DECODER_RENDERER_CALLBACKS decoder_callbacks_wiiu;
 
 // input
